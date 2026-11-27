@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transmisor Reed–Solomon RS(6, 3) sobre ℤ₇</title>
+  <meta name="description" content="Aplicación web que codifica una frase con Reed–Solomon RS(6, 3) sobre ℤ₇, la envía por un canal con ruido y la corrige con síndromes.">
+  <meta name="theme-color" content="#F5EFE4">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/vistas.css">
+  <link rel="stylesheet" href="css/animaciones.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="barra">
+    <div class="barra__interior">
+      <a class="marca" href="#transmision" data-ir="transmision">
+        <span class="marca__sello" aria-hidden="true">ℤ₇</span>
+        <span class="marca__texto">
+          <strong>Reed–Solomon</strong>
+          <small>RS(6, 3) con parábolas</small>
+        </span>
+      </a>
+      <nav class="pestanas" role="tablist" aria-label="Secciones de la aplicación">
+        <button type="button" class="pestana" role="tab" id="pestana-transmision" aria-controls="panel-transmision" data-nombre="transmision">Transmisión</button>
+        <button type="button" class="pestana" role="tab" id="pestana-paso-a-paso" aria-controls="panel-paso-a-paso" data-nombre="paso-a-paso">Paso a paso</button>
+        <button type="button" class="pestana" role="tab" id="pestana-casos" aria-controls="panel-casos" data-nombre="casos">Casos de prueba</button>
+        <button type="button" class="pestana" role="tab" id="pestana-estadistica" aria-controls="panel-estadistica" data-nombre="estadistica">Estadística</button>
+        <button type="button" class="pestana" role="tab" id="pestana-aportacion" aria-controls="panel-aportacion" data-nombre="aportacion">Aportación</button>
+        <span class="pestanas__indicador" aria-hidden="true"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" id="panel-transmision" role="tabpanel" aria-labelledby="pestana-transmision">
+      <div class="portada">
+        <p class="sobretitulo">Proyecto final · Álgebra</p>
+        <h1>Un transmisor Reed–Solomon en el navegador</h1>
+        <p class="portada__lema">Cada símbolo se vuelve una parábola en ℤ₇, viaja como seis valores por un canal con ruido y se recupera con síndromes. Sigue los seis pasos del recorrido.</p>
+      </div>
+
+      <nav class="pipeline" aria-label="Recorrido del mensaje">
+        <ol class="pipeline__pasos">
+          <li class="pipeline__paso" data-etapa="captura"><a href="#etapa-captura"><span class="pipeline__punto">1</span><span class="pipeline__nombre">Captura</span><span class="pipeline__detalle">frase</span></a></li>
+          <li class="pipeline__paso" data-etapa="codificar"><a href="#etapa-codificar"><span class="pipeline__punto">2</span><span class="pipeline__nombre">Codificar</span><span class="pipeline__detalle">n → m → c</span></a></li>
+          <li class="pipeline__paso" data-etapa="canal"><a href="#etapa-canal"><span class="pipeline__punto">3</span><span class="pipeline__nombre">Canal</span><span class="pipeline__detalle">ruido</span></a></li>
+          <li class="pipeline__paso" data-etapa="recibido"><a href="#etapa-recibido"><span class="pipeline__punto">4</span><span class="pipeline__nombre">Recibido</span><span class="pipeline__detalle">exhibir r</span></a></li>
+          <li class="pipeline__paso" data-etapa="correccion"><a href="#etapa-correccion"><span class="pipeline__punto">5</span><span class="pipeline__nombre">Detectar y corregir</span><span class="pipeline__detalle">síndromes</span></a></li>
+          <li class="pipeline__paso" data-etapa="decodificacion"><a href="#etapa-decodificacion"><span class="pipeline__punto">6</span><span class="pipeline__nombre">Decodificar</span><span class="pipeline__detalle">frase</span></a></li>
+        </ol>
+        <div class="pipeline__reenvio" aria-hidden="true"><span>rechaza: reenvío del bloque</span></div>
+      </nav>
+
+      <article class="etapa" id="etapa-captura">
+        <header class="etapa__encabezado">
+          <span class="etapa__numero">1</span>
+          <div>
+            <h2>Capturar el mensaje</h2>
+            <p>Alfabeto de 27 símbolos: A = 0, B = 1, …, Z = 25 y el espacio = 26. Cada símbolo n se escribe con tres dígitos en base 7: n = 49m₀ + 7m₁ + m₂.</p>
+          </div>
+        </header>
+        <div class="etapa__cuerpo">
+          <div class="campo-frase">
+            <label class="etiqueta" for="entrada-frase">Frase a enviar</label>
+            <input class="campo-frase__entrada" id="entrada-frase" type="text" value="HOLA MUNDO" maxlength="48" autocomplete="off" spellcheck="false" aria-describedby="aviso-frase">
+            <div class="campo-frase__pie">
+              <p class="aviso" id="aviso-frase" role="status"></p>
+              <button type="button" class="boton boton--secundario boton--chico" id="boton-limpiar-frase" hidden>Quitar acentos y caracteres no válidos</button>
+            </div>
+            <div class="chips" aria-label="Frases de ejemplo">
+              <button type="button" class="chip" data-frase="HOLA MUNDO">HOLA MUNDO</button>
+              <button type="button" class="chip" data-frase="REED SOLOMON">REED SOLOMON</button>
+              <button type="button" class="chip" data-frase="ALGEBRA LINEAL">ALGEBRA LINEAL</button>
+            </div>
+          </div>
+          <div class="mosaico" id="mosaico-simbolos" aria-live="polite"></div>
+          <details class="desplegable">
+            <summary>Ver el alfabeto completo con sus dígitos en base 7</summary>
+            <div class="alfabeto" id="tabla-alfabeto"></div>
+          </details>
+        </div>
+      </article>
+
+      <article class="etapa" id="etapa-codificar">
+        <header class="etapa__encabezado">
+          <span class="etapa__numero">2</span>
+          <div>
+            <h2>Codificar</h2>
+            <p>El mensaje (m₀, m₁, m₂) define la parábola m(x) = m₀ + m₁x + m₂x² en ℤ₇. Se envían sus seis valores cₓ = m(x) para x = 1, …, 6: tres datos útiles y tres de redundancia.</p>
+          </div>
+        </header>
+        <div class="etapa__cuerpo" id="codificacion"></div>
+      </article>
+
+      <article class="etapa" id="etapa-canal">
+        <header class="etapa__encabezado">
+          <span class="etapa__numero">3</span>
+          <div>
+            <h2>Simular el ruido del canal</h2>
+            <p>El canal transforma la palabra enviada c en r = c + e. Elige el tipo de ruido; con la misma semilla la simulación se repite exactamente.</p>
+          </div>
+        </header>
+        <div class="etapa__cuerpo">
+          <div class="segmentado" role="radiogroup" aria-label="Tipo de canal">
+            <button type="button" class="segmentado__opcion" role="radio" aria-checked="true" data-canal="aleatorio">Aleatorio</button>
+            <button type="button" class="segmentado__opcion" role="radio" aria-checked="false" data-canal="dirigido">Errores dirigidos</button>
+            <button type="button" class="segmentado__opcion" role="radio" aria-checked="false" data-canal="rafaga">Ráfaga</button>
+          </div>
+
+          <div class="canal-panel" data-opciones="aleatorio">
+            <div class="control">
+              <div class="control__cabecera">
+                <label for="canal-p">Probabilidad de error por valor</label>
+                <output class="control__valor" id="salida-p" for="canal-p">0.05</output>
+              </div>
+              <input class="deslizador" id="canal-p" type="range" min="0" max="0.3" step="0.01" value="0.05">
+              <p class="ayuda">Con probabilidad p, cada cₓ cambia por cₓ + e, con e ∈ {1, …, 6} al azar.</p>
+            </div>
+            <div class="control">
+              <div class="control__cabecera">
+                <label for="canal-q">Probabilidad de borrado <span class="marca-aporte">aportación</span></label>
+                <output class="control__valor" id="salida-q" for="canal-q">0.00</output>
+              </div>
+              <input class="deslizador" id="canal-q" type="range" min="0" max="0.3" step="0.01" value="0">
+              <p class="ayuda">Un borrado es un hueco: el receptor sabe dónde se perdió el valor, pero no cuál era.</p>
+            </div>
+          </div>
+
+          <div class="canal-panel" data-opciones="dirigido" hidden>
+            <div class="formulario-fila">
+              <label class="campo">Bloque<select id="dirigido-bloque"></select></label>
+              <label class="campo">Posición x
+                <select id="dirigido-posicion">
+                  <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                  <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                </select>
+              </label>
+              <label class="campo">Tipo
+                <select id="dirigido-tipo">
+                  <option value="error">Error</option>
+                  <option value="hueco">Hueco</option>
+                </select>
+              </label>
+              <label class="campo">Tamaño e
+                <select id="dirigido-magnitud">
+                  <option value="1">+1</option><option value="2">+2</option><option value="3">+3</option>
+                  <option value="4">+4</option><option value="5">+5</option><option value="6">+6</option>
+                </select>
+              </label>
+              <button type="button" class="boton boton--secundario" id="boton-agregar-alteracion">Añadir</button>
+            </div>
+            <ul class="alteraciones" id="lista-alteraciones" aria-live="polite"></ul>
+            <button type="button" class="boton boton--fantasma" data-escenario="hola-mundo">Cargar el ejemplo «HOLA MUNDO» del documento</button>
+          </div>
+
+          <div class="canal-panel" data-opciones="rafaga" hidden>
+            <div class="formulario-fila">
+              <label class="campo">Longitud L<input id="rafaga-longitud" type="number" min="1" max="500" value="6"></label>
+              <label class="campo">Inicia en el valor<input id="rafaga-inicio" type="number" min="1" placeholder="al azar"></label>
+              <label class="campo">Efecto
+                <select id="rafaga-efecto">
+                  <option value="error">Errores</option>
+                  <option value="hueco">Huecos (la ráfaga se detecta)</option>
+                </select>
+              </label>
+            </div>
+            <p class="ayuda">La ráfaga daña L valores consecutivos de la transmisión completa, en el orden en que viajan.</p>
+          </div>
+
+          <div class="canal-comunes">
+            <div class="campo campo--semilla">
+              <label for="canal-semilla">Semilla</label>
+              <div class="campo__grupo">
+                <input id="canal-semilla" type="text" value="2026" autocomplete="off">
+                <button type="button" class="boton boton--fantasma boton--icono" id="boton-nueva-semilla" aria-label="Generar otra semilla" title="Otra semilla">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <label class="campo">Intentos máximos por bloque<input id="canal-intentos" type="number" min="1" max="10" value="5"></label>
+            <label class="interruptor">
+              <input id="canal-intercalado" type="checkbox">
+              <span class="interruptor__pista" aria-hidden="true"></span>
+              <span>Intercalar bloques <span class="marca-aporte">aportación</span></span>
+            </label>
+          </div>
+
+          <div class="acciones">
+            <button type="button" class="boton boton--primario boton--grande" id="boton-transmitir">
+              Transmitir
+              <svg class="boton__icono" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="ayuda">Los bloques rechazados se reenvían por el mismo canal. Los errores dirigidos y las ráfagas ocurren una sola vez, así que su reenvío llega limpio.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="etapa" id="etapa-recibido">
+        <header class="etapa__encabezado">
+          <span class="etapa__numero">4</span>
+          <div>
+            <h2>Exhibir el mensaje recibido</h2>
+            <p>Los valores alterados se resaltan y los huecos aparecen vacíos. Abajo, la frase que se leería aplicando la fórmula del mensaje directamente a r, sin corregir.</p>
+          </div>
+        </header>
+        <div class="etapa__cuerpo" id="recibido"></div>
+      </article>
+
+      <article class="etapa" id="etapa-correccion">
+        <header class="etapa__encabezado">
+          <span class="etapa__numero">5</span>
+          <div>
+            <h2>Detectar y corregir</h2>
+            <p>Síndromes Sⱼ = Σ rₓxʲ para j = 1, 2, 3. Rama A: si todos son 0 se acepta; si no, X = S₂·S₁⁻¹ y E = S₁²·S₂⁻¹, y sólo se corrige si S₃ = S₂X.</p>
+          </div>
+        </header>
+        <div class="etapa__cuerpo" id="correccion"></div>
+      </article>
+
+      <article class="etapa" id="etapa-decodificacion">
+        <header class="etapa__encabezado">
+          <span class="etapa__numero">6</span>
+          <div>
+            <h2>Decodificar la frase</h2>
+            <p>Sólo con la palabra ya verificada se recupera el mensaje: m₀ = −Σcₓ, m₁ = −Σcₓx⁵, m₂ = −Σcₓx⁴. Luego n = 49m₀ + 7m₁ + m₂; si n &gt; 26 el bloque es sospechoso.</p>
+          </div>
+        </header>
+        <div class="etapa__cuerpo" id="decodificacion"></div>
+      </article>
+    </section>
+
+    <section class="panel" id="panel-paso-a-paso" role="tabpanel" aria-labelledby="pestana-paso-a-paso" hidden>
+      <div class="portada portada--compacta">
+        <p class="sobretitulo">Modo paso a paso</p>
+        <h1>Un bloque, todas sus cuentas</h1>
+        <p class="portada__lema">Escribe un bloque recibido y sigue el algoritmo de decodificación de la sección 9 renglón por renglón, con los inversos de ℤ₇ a la vista.</p>
+      </div>
+
+      <div class="tarjeta">
+        <div class="entrada-bloque">
+          <span class="etiqueta">Bloque recibido r</span>
+          <div class="entrada-vector" id="pap-celdas">
+            <label class="entrada-vector__celda"><span>r₁</span><input type="text" inputmode="numeric" maxlength="2" placeholder="□" autocomplete="off" aria-label="r₁"></label>
+            <label class="entrada-vector__celda"><span>r₂</span><input type="text" inputmode="numeric" maxlength="2" placeholder="□" autocomplete="off" aria-label="r₂"></label>
+            <label class="entrada-vector__celda"><span>r₃</span><input type="text" inputmode="numeric" maxlength="2" placeholder="□" autocomplete="off" aria-label="r₃"></label>
+            <label class="entrada-vector__celda"><span>r₄</span><input type="text" inputmode="numeric" maxlength="2" placeholder="□" autocomplete="off" aria-label="r₄"></label>
+            <label class="entrada-vector__celda"><span>r₅</span><input type="text" inputmode="numeric" maxlength="2" placeholder="□" autocomplete="off" aria-label="r₅"></label>
+            <label class="entrada-vector__celda"><span>r₆</span><input type="text" inputmode="numeric" maxlength="2" placeholder="□" autocomplete="off" aria-label="r₆"></label>
+          </div>
+          <p class="ayuda">Valores de 0 a 6. Deja una casilla vacía para marcar un hueco.</p>
+        </div>
+        <div class="herramientas">
+          <div class="herramientas__grupo">
+            <label class="campo">Codificar la letra<select id="pap-letra"></select></label>
+            <button type="button" class="boton boton--secundario" id="pap-codificar">Codificar</button>
+          </div>
+          <label class="campo">Cargar un caso<select id="pap-ejemplo"></select></label>
+          <button type="button" class="boton boton--primario" id="pap-decodificar">
+            Decodificar
+            <svg class="boton__icono" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <h2 class="titulo-seccion" id="pap-titulo" aria-live="polite"></h2>
+      <div class="paso-a-paso">
+        <ol class="linea-tiempo" id="pap-linea-tiempo"></ol>
+        <aside class="paso-a-paso__lateral">
+          <div id="pap-lateral"></div>
+          <details class="desplegable">
+            <summary>Tablas de ℤ₇</summary>
+            <div class="referencias" id="pap-tablas"></div>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-casos" role="tabpanel" aria-labelledby="pestana-casos" hidden>
+      <div class="portada portada--compacta">
+        <p class="sobretitulo">Casos de prueba</p>
+        <h1>Lo que dice el documento, lo que calcula la aplicación</h1>
+        <p class="portada__lema">Cada tarjeta decodifica el bloque al cargar la página y compara cada resultado con el documento «Reed–Solomon con parábolas».</p>
+      </div>
+      <div class="marcadores" id="casos-resumen"></div>
+      <h2 class="titulo-seccion">Casos obligatorios (sección 12.3)</h2>
+      <div class="rejilla-casos rejilla-casos--doble" id="casos-obligatorios"></div>
+      <h2 class="titulo-seccion">Huecos y límites del algoritmo</h2>
+      <p class="ayuda ayuda--seccion">Ramas B, C y D del algoritmo y los ejemplos de la sección 9.5, donde tres o cuatro errores engañan al decodificador.</p>
+      <div class="rejilla-casos" id="casos-adicionales"></div>
+    </section>
+
+    <section class="panel" id="panel-estadistica" role="tabpanel" aria-labelledby="pestana-estadistica" hidden>
+      <div class="portada portada--compacta">
+        <p class="sobretitulo">Estadística</p>
+        <h1>¿Cuántos bloques llegan bien?</h1>
+        <p class="portada__lema">Si cada valor se daña con probabilidad p, de forma independiente, el número de errores en un bloque es binomial con 6 ensayos. Envía muchas letras al azar y compara.</p>
+      </div>
+
+      <div class="tarjeta controles-estadistica">
+        <label class="campo">Letras al azar<input id="est-cantidad" type="number" min="10" max="50000" step="100" value="1000"></label>
+        <div class="campo">
+          <label for="est-p">Probabilidad p por valor</label>
+          <div class="campo__grupo">
+            <div class="chips" aria-label="Valores de p de la tabla teórica">
+              <button type="button" class="chip" data-p="0.01" aria-pressed="false">0.01</button>
+              <button type="button" class="chip" data-p="0.03" aria-pressed="false">0.03</button>
+              <button type="button" class="chip" data-p="0.05" aria-pressed="true">0.05</button>
+              <button type="button" class="chip" data-p="0.1" aria-pressed="false">0.10</button>
+            </div>
+            <input id="est-p" class="campo__corto" type="number" min="0" max="0.5" step="0.01" value="0.05">
+          </div>
+        </div>
+        <label class="campo">Semilla<input id="est-semilla" type="text" value="2026" autocomplete="off"></label>
+        <button type="button" class="boton boton--primario" id="est-simular">
+          Simular
+          <svg class="boton__icono" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div id="est-resultado"></div>
+
+      <article class="tarjeta tarjeta--seccion">
+        <header class="tarjeta__encabezado">
+          <div>
+            <h2>Letras correctas al primer envío contra p <span class="marca-aporte">aportación</span></h2>
+            <p class="ayuda">RS(6, 3) entrega la letra correcta con probabilidad (1 − p)⁶ + 6p(1 − p)⁵. Enviar los tres dígitos sin código acierta con (1 − p)³ y nunca avisa cuando falla. Cada punto simulado usa 2 000 letras.</p>
+          </div>
+          <button type="button" class="boton boton--secundario" id="est-barrido">Recalcular</button>
+        </header>
+        <div id="est-barrido-resultado"></div>
+      </article>
+    </section>
+
+    <section class="panel" id="panel-aportacion" role="tabpanel" aria-labelledby="pestana-aportacion" hidden>
+      <div class="portada portada--compacta">
+        <p class="sobretitulo">Aportación original</p>
+        <h1>Más allá del enunciado</h1>
+        <p class="portada__lema">Tres funcionalidades integradas en el pipeline, cada una con su fundamento en el documento «Reed–Solomon con parábolas».</p>
+      </div>
+
+      <div class="aportes">
+        <article class="aporte">
+          <span class="aporte__numero">01</span>
+          <h2>Huecos y borrados: ramas B, C y D</h2>
+          <p>Un hueco es un valor perdido en una posición conocida: cuesta una incógnita, su valor. Un error cuesta dos, posición y tamaño. Con n − k = 3 síndromes, el código decodifica con garantía si <strong>2ε + ρ ≤ 3</strong>.</p>
+          <ul class="aporte__formulas">
+            <li><span>Un hueco en u</span>T₁ = S₂ − uS₁, T₂ = S₃ − uS₂. Si ambos son 0, v = S₁/u. Si ambos son distintos de 0, X = T₂/T₁, E = T₁/(X(X − u)), v = (S₁ − EX)/u. El hueco vale −v.</li>
+            <li><span>Dos huecos</span>T = S₃ − (u₁ + u₂)S₂ + u₁u₂S₁ = E·X(X − u₁)(X − u₂). Si T ≠ 0 hubo un error y se rechaza; si T = 0 se despejan v₁ y v₂.</li>
+            <li><span>Tres huecos</span>Interpolación de Lagrange con los tres valores conocidos. No queda ecuación para comprobar.</li>
+          </ul>
+          <p class="ayuda">Aparece en el canal aleatorio con probabilidad de borrado, en los errores dirigidos de tipo hueco, en las ráfagas que llegan como huecos y en las casillas vacías del paso a paso.</p>
+          <div class="aporte__acciones">
+            <button type="button" class="boton boton--primario" data-escenario="borrados">Probar un canal con borrados</button>
+            <button type="button" class="boton boton--fantasma" data-ir="casos">Ver los casos con huecos</button>
+          </div>
+        </article>
+
+        <article class="aporte">
+          <span class="aporte__numero">02</span>
+          <h2>Intercalado contra ráfagas</h2>
+          <p>Una ráfaga daña L valores seguidos. Sin intercalar, puede caer entera en un mismo bloque y superar lo que el código corrige.</p>
+          <p>Con intercalado se envían primero los c₁ de los N bloques, luego todos los c₂, y así hasta los c₆. Cualquier tramo de N valores consecutivos toca a cada bloque <strong>a lo más una vez</strong>: una ráfaga de L ≤ N errores deja a lo más un error por bloque y siempre se corrige. Si la ráfaga llega como huecos, se aguantan hasta 3N valores seguidos.</p>
+          <div class="aporte__acciones">
+            <button type="button" class="boton boton--secundario" data-escenario="rafaga-sin-intercalar">Ráfaga de 10 sin intercalar</button>
+            <button type="button" class="boton boton--primario" data-escenario="rafaga-intercalada">La misma ráfaga, intercalada</button>
+          </div>
+        </article>
+
+        <article class="aporte">
+          <span class="aporte__numero">03</span>
+          <h2>Ver la parábola y comparar contra p</h2>
+          <p>En el paso a paso se dibujan los seis puntos (x, cₓ) sobre la cuadrícula ℤ₇ × ℤ₇: el valor que llegó, el que lo corrige y los huecos rellenados.</p>
+          <p>En la estadística, la curva de letras correctas contra p compara RS(6, 3) con enviar los tres dígitos sin código, que acierta con (1 − p)³ pero entrega cada fallo como si fuera una letra buena.</p>
+          <div class="aporte__acciones">
+            <button type="button" class="boton boton--secundario" data-ir="paso-a-paso">Abrir el paso a paso</button>
+            <button type="button" class="boton boton--fantasma" data-ir="estadistica">Ver la curva</button>
+          </div>
+        </article>
+
+        <article class="aporte aporte--nota">
+          <span class="aporte__numero">+</span>
+          <h2>¿Cuándo se cuela una letra equivocada?</h2>
+          <p>Todas las letras tienen m₀ = 0, porque n ≤ 26 &lt; 49. La diferencia entre dos letras es x(a + bx), que se anula a lo más en un punto de {1, …, 6}: dos letras distintas difieren en <strong>al menos 5 posiciones</strong>, no sólo en 4.</p>
+          <p>Por eso, con tres errores el decodificador puede «corregir» hacia otra palabra código, pero nunca hacia otra letra: esa palabra tiene n &gt; 26 y la regla de sospecha la detiene. Una letra equivocada sin aviso necesita cuatro o más errores en el mismo bloque, y la tabla de errores contra decisión de la estadística lo confirma.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p class="pie__equipo">Equipo: Gabriel García Arciniega y Martín Camarillo Huitrón</p>
+    <p>Basado en «Reed–Solomon con parábolas» y en el enunciado del proyecto del Dr. José de Jesús Ángel Ángel.</p>
+    <p>La aritmética de ℤ₇, los síndromes y las decisiones son código propio, sin bibliotecas de Reed–Solomon.</p>
+  </footer>
+</body>
+</html>
