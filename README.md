@@ -31,7 +31,7 @@ y abre `http://localhost:8000`.
 |---|---|
 | Transmisión | Los seis pasos del pipeline: captura, codificación, canal (aleatorio, dirigido o ráfaga, con semilla), recibido, detección y corrección con reenvío, y decodificación. |
 | Paso a paso | Un solo bloque con todas sus cuentas y su gráfica en la cuadrícula ℤ₇ × ℤ₇. |
-| Casos de prueba | Los cuatro casos obligatorios de la sección 12.3 y casos con huecos y límites del algoritmo, comparados con el documento. |
+| Casos de prueba | Los cuatro casos obligatorios de la sección 12.3 y casos con huecos y límites del algoritmo, comparados con el resultado esperado. |
 | Estadística | Miles de letras al azar, clasificación en cuatro categorías, comparación con la binomial y curva de letras correctas contra p. |
 | Aportación | Huecos (ramas B, C y D), intercalado contra ráfagas y visualizaciones, con su fundamento. |
 

@@ -32,7 +32,7 @@ function comprobacionesDelCaso({ esperado }, recepcion) {
   }
   if (esperado.simbolo !== undefined) filas.push(["Símbolo", simboloVisible(esperado.simbolo), simboloObtenido(recepcion)]);
   if (esperado.sospechoso) filas.push(["Regla n > 26", "sospechoso", letra?.sospechoso ? "sospechoso" : "no"]);
-  return filas.map(([nombre, documento, aplicacion]) => ({ nombre, documento, aplicacion, coincide: documento === aplicacion }));
+  return filas.map(([nombre, valorEsperado, aplicacion]) => ({ nombre, valorEsperado, aplicacion, coincide: valorEsperado === aplicacion }));
 }
 
 function evaluarCaso(caso) {
@@ -45,12 +45,12 @@ function tablaDeComprobaciones(comprobaciones) {
   return h(
     "table",
     { class: "caso__tabla" },
-    h("thead", {}, h("tr", {}, h("th", { scope: "col" }, ""), h("th", { scope: "col" }, "Documento"), h("th", { scope: "col" }, "Aplicación"))),
-    h("tbody", {}, comprobaciones.map(({ nombre, documento, aplicacion, coincide }) => h(
+    h("thead", {}, h("tr", {}, h("th", { scope: "col" }, ""), h("th", { scope: "col" }, "Esperado"), h("th", { scope: "col" }, "Aplicación"))),
+    h("tbody", {}, comprobaciones.map(({ nombre, valorEsperado, aplicacion, coincide }) => h(
       "tr",
       { class: coincide ? "" : "caso__fila--falla" },
       h("th", { scope: "row" }, nombre),
-      h("td", { class: "mono" }, documento),
+      h("td", { class: "mono" }, valorEsperado),
       h("td", { class: "mono" }, h("span", { class: "caso__marca", "aria-label": coincide ? "coincide" : "no coincide" }, coincide ? "✓" : "✕"), aplicacion),
     ))),
   );

@@ -44,7 +44,7 @@ export const CASOS_ADICIONALES = [
   },
   {
     titulo: "Tres huecos con Lagrange",
-    origen: "La letra L con su primera mitad perdida",
+    origen: "Caso propio: la letra L con su primera mitad perdida",
     recibido: [HUECO, HUECO, HUECO, 5, 0, 3],
     esperado: { accion: "rellena", palabra: [5, 4, 4, 5, 0, 3], simbolo: "L" },
   },
@@ -74,7 +74,7 @@ export const CASOS_ADICIONALES = [
   },
   {
     titulo: "Cuatro errores: letra equivocada sin aviso",
-    origen: "Se envió A = (0, 0, 0, 0, 0, 0)",
+    origen: "Caso propio: se envió A = (0, 0, 0, 0, 0, 0)",
     recibido: [2, 6, 5, 6, 0, 0],
     esperado: { sindromes: [4, 6, 2], accion: "corrige", X: 5, E: 5, palabra: [2, 6, 5, 6, 2, 0], simbolo: "I" },
   },
