@@ -69,7 +69,7 @@ export function graficaBarrasAgrupadas({ grupos, series, descripcion }) {
       const alto = fondoDelEje - escalaY(valor);
       const x = inicio + indice * (GROSOR + SEPARACION);
       return [
-        alto >= 0.5 ? svg("path", { class: `barra ${series[indice].clase}`, d: rutaBarra(x, escalaY(valor), GROSOR, alto) }) : null,
+        alto >= 0.5 ? svg("path", { class: `grafica__barra ${series[indice].clase}`, d: rutaBarra(x, escalaY(valor), GROSOR, alto) }) : null,
         series[indice].etiquetada
           ? svg("text", { class: "grafica__valor", x: x + GROSOR / 2, y: escalaY(valor) - 7, "text-anchor": "middle" }, porcentaje(valor))
           : null,

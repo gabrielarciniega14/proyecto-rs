@@ -789,7 +789,7 @@
   --serie: var(--topo);
 }
 
-.barra {
+.grafica__barra {
   fill: var(--serie);
   transform-box: fill-box;
   transform-origin: bottom;
